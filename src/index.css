@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-blue: var(--blue);
+  --color-brand: #2459ff;
+}
+
+/* Black, white and blue. The greys have no tint on purpose. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --panel: #f3f3f4;
+  --ink: #0a0a0a;
+  --soft: #515156;
+  --line: #d9d9dd;
+  --blue: #1f4fe8;
+}
+:root[data-theme='dark'], .night {
+  color-scheme: dark;
+  --page: #000000;
+  --panel: #0e0e10;
+  --ink: #fafafa;
+  --soft: #a6a6ad;
+  --line: #2a2a2f;
+  --blue: #6b97ff;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+  body { background: var(--page); color: var(--ink); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  button { cursor: pointer; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.6rem;
+  font-weight: 650;
+  transition: transform 0.15s, background-color 0.15s;
+  &:active { transform: translateY(1px); }
+}
+@utility btn-blue {
+  background: #2459ff;
+  color: #fff;
+  &:hover { background: #1a48dc; }
+}
+
+.cursor { display: inline-block; width: 0.09em; height: 0.78em; margin-left: 0.1em; background: var(--blue); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Code symbols drifting behind the hero */
+.glyph { position: absolute; white-space: nowrap; font-family: var(--font-mono); font-weight: 600; color: var(--blue); opacity: 0.2; animation: float 9s ease-in-out infinite alternate; }
+@keyframes float { to { transform: translateY(-22px) rotate(4deg); } }
+
+/* Hero flow: each node lights up when the run reaches it */
+.node { opacity: 0.5; border: 1px solid var(--line); transition: opacity 0.4s, border-color 0.4s, box-shadow 0.4s; }
+.node[data-on='true'] { opacity: 1; }
+.node[data-now='true'] { border-color: #3b6dff; box-shadow: 0 0 0 1px #3b6dff, 0 0 28px rgb(36 89 255 / 0.45); }
+.wire { position: relative; width: 2px; height: 1.35rem; margin-left: 2rem; background: var(--line); }
+.wire i { position: absolute; inset: 0; background: #3b6dff; transform: scaleY(0); transform-origin: top; }
+.wire[data-on='true'] i { transform: scaleY(1); transition: transform 0.5s ease-out; }
+
+/* Things that arrive one by one the first time they are seen */
+@media (prefers-reduced-motion: no-preference) {
+  .chat[data-play='true'] .bubble { animation: arrive 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; animation-delay: calc(var(--i) * 0.55s); }
+  .steps[data-play='true'] .row { animation: arrive 0.35s ease-out backwards; animation-delay: calc(var(--i) * 0.22s); }
+  .steps[data-play='true'] .track { animation: grow 2.8s linear backwards; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* Projects: the bar shows how long until the next one */
+.timer { transform-origin: left; animation: timer var(--time) linear forwards; }
+@keyframes timer { from { transform: scaleX(0); } }
+
+dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
